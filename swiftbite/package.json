@@ -1,0 +1,27 @@
+{
+  "name": "swiftbite",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SwiftBite — food delivery demo app for the BMAD traceability talk",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "demo:snapshot": "node demo/snapshot-before.mjs",
+    "demo:after": "node demo/apply-after.mjs",
+    "demo:before": "node demo/apply-before.mjs",
+    "demo:handoff": "node demo/handoff/apply-phase.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}

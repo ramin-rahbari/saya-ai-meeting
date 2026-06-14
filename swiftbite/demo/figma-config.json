@@ -1,0 +1,44 @@
+{
+  "fileKey": "Xk93ctUcAWBX4OwRXRnS8g",
+  "fileName": "SwiftBite UX — BMAD Traceability Demo",
+  "fileUrl": "https://www.figma.com/design/Xk93ctUcAWBX4OwRXRnS8g/SwiftBite-UX-BMAD-Traceability-Demo",
+  "lastCaptured": "2026-06-14",
+  "pages": {
+    "production": {
+      "id": "0:1",
+      "name": "Production",
+      "url": "https://www.figma.com/design/Xk93ctUcAWBX4OwRXRnS8g/SwiftBite-UX-BMAD-Traceability-Demo?node-id=0-1",
+      "note": "Single source of visual truth. All screens captured from the running app. Change via human+agent handoff only."
+    }
+  },
+  "screens": {
+    "menu-browse": {
+      "nodeId": "83:2",
+      "label": "1. Menu — Browse",
+      "url": "https://www.figma.com/design/Xk93ctUcAWBX4OwRXRnS8g?node-id=83-2",
+      "appUrl": "http://localhost:5183/",
+      "code": "swiftbite/src/components/RestaurantMenu.tsx"
+    },
+    "menu-cart": {
+      "nodeId": "84:2",
+      "label": "2. Menu — Cart",
+      "url": "https://www.figma.com/design/Xk93ctUcAWBX4OwRXRnS8g?node-id=84-2",
+      "appUrl": "http://localhost:5183/?demo=menu-cart",
+      "code": "swiftbite/src/components/RestaurantMenu.tsx"
+    },
+    "checkout": {
+      "nodeId": "82:2",
+      "label": "3. Checkout",
+      "url": "https://www.figma.com/design/Xk93ctUcAWBX4OwRXRnS8g?node-id=82-2",
+      "appUrl": "http://localhost:5183/?demo=checkout",
+      "code": "swiftbite/src/components/checkout/CheckoutPage.tsx"
+    },
+    "confirmation": {
+      "nodeId": "81:2",
+      "label": "4. Confirmation",
+      "url": "https://www.figma.com/design/Xk93ctUcAWBX4OwRXRnS8g?node-id=81-2",
+      "appUrl": "http://localhost:5183/?demo=confirmed",
+      "code": "swiftbite/src/components/OrderConfirmation.tsx"
+    }
+  }
+}

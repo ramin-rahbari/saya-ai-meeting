@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftBite — Requirement Traceability</title>
+  <style>
+    :root {
+      --bg-deep: #0f172a;
+      --bg-mid: #1e1b4b;
+      --bg-card: rgba(30, 27, 75, 0.65);
+      --indigo-400: #818cf8;
+      --indigo-500: #6366f1;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+      --violet-400: #a78bfa;
+      --sky-400: #38bdf8;
+      --emerald-400: #34d399;
+      --amber-400: #fbbf24;
+      --rose-400: #fb7185;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --line-dim: rgba(99, 102, 241, 0.18);
+      --line-active: #818cf8;
+      --glow: rgba(129, 140, 248, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(ellipse 120% 80% at 50% -10%, #312e81 0%, var(--bg-deep) 45%, #020617 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-anchor: none;
+    }
+
+    .grain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    header {
+      position: relative;
+      z-index: 2;
+      padding: 1.25rem 2rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--indigo-500), var(--violet-400));
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      box-shadow: 0 0 24px var(--glow);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .tag-before {
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--amber-400);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      padding: 0 2rem 1rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+      font-weight: 600;
+      line-height: 1.35;
+      max-width: 52rem;
+    }
+
+    .hero h2 em {
+      font-style: normal;
+      color: var(--indigo-400);
+    }
+
+    .hero .subtitle {
+      margin-top: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      max-width: 46rem;
+    }
+
+    .controls {
+      position: relative;
+      z-index: 2;
+      padding: 0.75rem 2rem 1rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-right: auto;
+    }
+
+    .hint kbd {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 4px;
+      padding: 0.1rem 0.35rem;
+      font-size: 0.72rem;
+    }
+
+    .btn {
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      background: rgba(79, 70, 229, 0.25);
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover { background: rgba(79, 70, 229, 0.45); border-color: var(--indigo-400); }
+    .btn.active { background: var(--indigo-600); border-color: var(--indigo-400); box-shadow: 0 0 16px var(--glow); }
+    .btn-ghost { background: transparent; border-color: rgba(255,255,255,0.12); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.06); }
+
+    .layout {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 1rem;
+      max-width: none;
+      margin: 0;
+    }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+      .panel { order: -1; }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid rgba(129, 140, 248, 0.2);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      min-height: 480px;
+    }
+
+    .columns {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+      padding: 1.25rem 0.75rem 1rem;
+      height: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .columns { grid-template-columns: 1fr; padding: 1rem; }
+    }
+
+    .col-header {
+      text-align: center;
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(129, 140, 248, 0.2);
+    }
+
+    .col-header .layer {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--indigo-400);
+      font-weight: 700;
+    }
+
+    .col-header .label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .node {
+      position: relative;
+      margin-bottom: 0.55rem;
+      padding: 0.55rem 0.6rem;
+      border-radius: 10px;
+      border: 1px solid rgba(129, 140, 248, 0.18);
+      background: rgba(15, 23, 42, 0.55);
+      cursor: pointer;
+      transition: all 0.22s ease;
+      font-size: 0.74rem;
+      line-height: 1.35;
+    }
+
+    .node:hover {
+      border-color: rgba(129, 140, 248, 0.5);
+      background: rgba(30, 27, 75, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .node .id {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.65rem;
+      color: var(--sky-400);
+      margin-bottom: 0.2rem;
+    }
+
+    .node .title { font-weight: 500; }
+
+    .node.mrd { border-left: 3px solid var(--amber-400); }
+    .node.prd { border-left: 3px solid var(--emerald-400); }
+    .node.arch { border-left: 3px solid var(--violet-400); }
+    .node.story { border-left: 3px solid var(--sky-400); }
+    .node.code { border-left: 3px solid var(--rose-400); font-family: "Cascadia Code", "Consolas", monospace; font-size: 0.68rem; }
+
+    .node.selected {
+      border-color: var(--indigo-400);
+      background: rgba(79, 70, 229, 0.35);
+      box-shadow: 0 0 20px var(--glow);
+    }
+
+    .node.dimmed { opacity: 0.22; }
+    .node.highlight-up { box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.5); }
+    .node.highlight-down { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.5); }
+    .node.blast { animation: pulse 1.2s ease infinite; border-color: var(--rose-400); }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.4); }
+      50% { box-shadow: 0 0 18px 4px rgba(251, 113, 133, 0.35); }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid rgba(129, 140, 248, 0.2);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .panel h3 {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--indigo-400);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .stat {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 10px;
+      padding: 0.65rem;
+      border: 1px solid rgba(129, 140, 248, 0.12);
+    }
+
+    .stat .num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--indigo-400);
+      line-height: 1;
+    }
+
+    .stat .lbl {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .detail-box {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 10px;
+      padding: 0.85rem;
+      border: 1px solid rgba(129, 140, 248, 0.12);
+      flex: 1;
+      min-height: 180px;
+    }
+
+    .detail-box .empty {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .detail-box .node-id {
+      font-family: monospace;
+      color: var(--sky-400);
+      font-size: 0.75rem;
+    }
+
+    .detail-box .node-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0.35rem 0 0.5rem;
+      line-height: 1.3;
+    }
+
+    .detail-box .node-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .chain-list {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .chain-item {
+      font-size: 0.75rem;
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(79, 70, 229, 0.15);
+      border-left: 2px solid var(--indigo-500);
+    }
+
+    .chain-item.up { border-left-color: var(--emerald-400); }
+    .chain-item.down { border-left-color: var(--amber-400); }
+
+    .mrd-quote {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 10px;
+      padding: 0.75rem;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .mrd-quote strong { color: var(--amber-400); }
+
+    .direction-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      margin-top: 0.5rem;
+    }
+
+    .direction-badge.down {
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--amber-400);
+    }
+
+    .direction-badge.up {
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--emerald-400);
+    }
+
+    .direction-badge.both {
+      background: rgba(129, 140, 248, 0.15);
+      color: var(--indigo-400);
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem 1.5rem;
+    }
+
+    .layout {
+      padding: 0;
+      min-height: auto;
+    }
+
+    .artifact-panel {
+      margin-top: 1rem;
+      background: var(--bg-card);
+      border: 1px solid rgba(129, 140, 248, 0.2);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      display: none;
+      animation: slideUp 0.28s ease;
+      overflow-anchor: none;
+    }
+
+    .artifact-panel.visible { display: block; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .artifact-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.1rem;
+      border-bottom: 1px solid rgba(129, 140, 248, 0.15);
+      background: rgba(15, 23, 42, 0.35);
+      flex-wrap: wrap;
+    }
+
+    .artifact-header h3 {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--indigo-400);
+    }
+
+    .artifact-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .artifact-tag {
+      font-size: 0.68rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      color: var(--text-muted);
+    }
+
+    .artifact-tag.mrd { border-color: rgba(251, 191, 36, 0.35); color: var(--amber-400); }
+    .artifact-tag.prd { border-color: rgba(52, 211, 153, 0.35); color: var(--emerald-400); }
+    .artifact-tag.arch { border-color: rgba(167, 139, 250, 0.35); color: var(--violet-400); }
+    .artifact-tag.story { border-color: rgba(56, 189, 248, 0.35); color: var(--sky-400); }
+    .artifact-tag.code { border-color: rgba(251, 113, 133, 0.35); color: var(--rose-400); }
+
+    .artifact-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .artifact-content {
+      padding: 1rem 1.1rem 1.15rem;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .artifact-content::-webkit-scrollbar { width: 6px; }
+    .artifact-content::-webkit-scrollbar-thumb {
+      background: rgba(129, 140, 248, 0.35);
+      border-radius: 3px;
+    }
+
+    .doc-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .doc-section {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .doc-block {
+      font-family: "Cascadia Code", "Consolas", "Segoe UI", monospace;
+      font-size: 0.78rem;
+      line-height: 1.65;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(129, 140, 248, 0.12);
+      border-radius: 10px;
+      padding: 0.65rem 0;
+      overflow-x: auto;
+    }
+
+    .doc-line {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr;
+      gap: 0.75rem;
+      padding: 0.12rem 0.85rem;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+    }
+
+    .doc-line .ln {
+      text-align: right;
+      color: rgba(148, 163, 184, 0.45);
+      user-select: none;
+    }
+
+    .doc-line.heading {
+      color: var(--indigo-400);
+      font-weight: 600;
+      margin-top: 0.35rem;
+    }
+
+    .doc-line.heading .ln { color: transparent; }
+
+    .doc-line.highlight {
+      background: rgba(251, 191, 36, 0.12);
+      border-left: 3px solid var(--amber-400);
+      color: var(--text);
+    }
+
+    .doc-line.highlight.prd-hl {
+      background: rgba(52, 211, 153, 0.12);
+      border-left-color: var(--emerald-400);
+    }
+
+    .doc-line.highlight.arch-hl {
+      background: rgba(167, 139, 250, 0.12);
+      border-left-color: var(--violet-400);
+    }
+
+    .doc-line.dim { opacity: 0.45; }
+
+    .story-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(129, 140, 248, 0.12);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .story-card .story-id {
+      font-family: monospace;
+      color: var(--sky-400);
+      font-size: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .story-card .story-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+
+    .story-field {
+      margin-bottom: 0.75rem;
+    }
+
+    .story-field .label {
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sky-400);
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .story-field .value {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .story-lines {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.76rem;
+      line-height: 1.6;
+      background: rgba(2, 6, 23, 0.5);
+      border-radius: 8px;
+      padding: 0.5rem 0;
+      border: 1px solid rgba(56, 189, 248, 0.15);
+    }
+
+    .story-line {
+      display: grid;
+      grid-template-columns: 1.75rem 1fr;
+      gap: 0.5rem;
+      padding: 0.1rem 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .story-line .bullet { color: rgba(148, 163, 184, 0.5); text-align: center; }
+    .story-line.highlight {
+      background: rgba(56, 189, 248, 0.12);
+      border-left: 3px solid var(--sky-400);
+      color: var(--text);
+    }
+
+    .code-file {
+      font-size: 0.72rem;
+      color: var(--rose-400);
+      font-family: monospace;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .code-block {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.74rem;
+      line-height: 1.55;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(251, 113, 133, 0.18);
+      border-radius: 10px;
+      padding: 0.5rem 0;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr;
+      gap: 0.75rem;
+      padding: 0.05rem 0.85rem;
+      white-space: pre;
+    }
+
+    .code-line .ln {
+      text-align: right;
+      color: rgba(148, 163, 184, 0.4);
+      user-select: none;
+    }
+
+    .code-line .txt { color: #cbd5e1; }
+    .code-line .kw { color: #c084fc; }
+    .code-line .fn { color: #38bdf8; }
+    .code-line .str { color: #34d399; }
+    .code-line .cm { color: #64748b; font-style: italic; }
+    .code-line .num { color: #fbbf24; }
+    .code-line .prop { color: #fb7185; }
+
+    .code-line.highlight {
+      background: rgba(251, 113, 133, 0.15);
+      border-left: 3px solid var(--rose-400);
+    }
+
+    .code-line.dim { opacity: 0.35; }
+
+    .artifact-empty {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0.75rem 2rem 1.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    footer span { color: var(--indigo-400); }
+
+    .figma-strip {
+      position: relative;
+      z-index: 2;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem 0.75rem;
+    }
+
+    .figma-strip a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      color: #a259ff;
+      text-decoration: none;
+      background: rgba(162, 89, 255, 0.12);
+      border: 1px solid rgba(162, 89, 255, 0.35);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .figma-strip a:hover { background: rgba(162, 89, 255, 0.22); }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <header>
+    <div class="brand">
+      <div class="logo">🍔</div>
+      <div>
+        <h1>SwiftBite</h1>
+        <p>Food delivery · BMAD traceability demo</p>
+      </div>
+    </div>
+    <span class="tag-before">Before — tip at order</span>
+  </header>
+
+  <section class="hero">
+    <h2>One line in the <em>MRD</em> fans out everywhere. A bug in <em>code</em> traces back up.</h2>
+    <p class="subtitle">Click any item to see bidirectional blast radius — requirement → implementation, or code error → business impact.</p>
+  </section>
+
+  <div class="controls">
+    <span class="hint">Click a node · <kbd>Esc</kbd> clear · Stories &amp; code show full artifact below</span>
+    <button class="btn" id="btn-mrd1">Demo: MRD-1 fan-out</button>
+    <button class="btn" id="btn-code-error">Demo: Code error ↑</button>
+    <button class="btn btn-ghost" id="btn-clear">Clear</button>
+  </div>
+
+  <div class="figma-strip">
+    <a href="https://www.figma.com/design/Xk93ctUcAWBX4OwRXRnS8g/SwiftBite-UX-BMAD-Traceability-Demo?node-id=0-1" target="_blank" rel="noopener">
+      🎨 Open Figma UX — BEFORE (tip at checkout)
+    </a>
+  </div>
+
+  <div class="page-wrap">
+    <div class="layout">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div class="columns" id="columns"></div>
+      </div>
+
+      <aside class="panel">
+        <h3>Traceability lens</h3>
+
+        <div class="mrd-quote" id="mrd-context">
+          <strong>Current MRD (line 14):</strong><br />
+          "System must allow customer to tip driver <em>at time of order placement</em>."
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="num" id="stat-affected">0</div>
+            <div class="lbl">Items in blast radius</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="stat-layers">0</div>
+            <div class="lbl">Layers touched</div>
+          </div>
+        </div>
+
+        <div class="detail-box" id="detail">
+          <p class="empty">Select an MRD requirement to see downstream impact, or a code module to trace upward to the business requirement that owns it.</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="artifact-panel" id="artifact-panel">
+      <div class="artifact-header">
+        <h3 id="artifact-heading">Source artifact</h3>
+        <div class="artifact-meta" id="artifact-meta"></div>
+      </div>
+      <div class="artifact-body">
+        <div class="artifact-content" id="artifact-content"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    SwiftBite fictitious case study · <span>BMAD document chain</span> · Interactive traceability
+  </footer>
+
+  <script>
+    const LAYERS = ["mrd", "prd", "arch", "story", "code"];
+    const LAYER_LABELS = {
+      mrd: ["MRD", "Market Requirements"],
+      prd: ["PRD", "Product Requirements"],
+      arch: ["Architecture", "System Design"],
+      story: ["Stories", "Dev Tickets"],
+      code: ["Code", "Implementation"]
+    };
+
+    const nodes = [
+      { id: "MRD-1", layer: "mrd", title: "Tip at order placement", desc: "Customer selects tip amount during checkout, before food is prepared." },
+      { id: "MRD-2", layer: "mrd", title: "Driver payout SLA", desc: "Drivers receive earnings within 24 hours of delivery completion." },
+      { id: "MRD-3", layer: "mrd", title: "Order receipt compliance", desc: "Every completed order generates a compliant digital receipt for customer and tax reporting." },
+
+      { id: "PRD-1.1", layer: "prd", title: "Checkout tip selector UI", desc: "15% / 20% / 25% / custom tip on checkout screen." },
+      { id: "PRD-1.2", layer: "prd", title: "Tip locked at submit", desc: "Tip amount immutable after order is placed." },
+      { id: "PRD-1.3", layer: "prd", title: "Receipt shows tip line", desc: "Email and PDF receipt include tip as separate line item." },
+      { id: "PRD-2.1", layer: "prd", title: "Nightly payout batch", desc: "Aggregate driver earnings including tips; settle by 6 AM." },
+      { id: "PRD-3.1", layer: "prd", title: "Tax-ready receipt fields", desc: "Receipt must itemize subtotal, tax, tip, and fees for audit." },
+
+      { id: "ARCH-1", layer: "arch", title: "Payment gateway (Stripe)", desc: "Authorize total = food + tip at checkout capture." },
+      { id: "ARCH-2", layer: "arch", title: "Order aggregate", desc: "tipAmount field set at order creation; part of order total." },
+      { id: "ARCH-3", layer: "arch", title: "Payout settlement job", desc: "Cron job sums tips with delivery fees for driver ledger." },
+      { id: "ARCH-4", layer: "arch", title: "Receipt service", desc: "Template engine renders tip line from order snapshot." },
+      { id: "ARCH-5", layer: "arch", title: "Notification bus", desc: "Order confirmation fired immediately after payment success." },
+
+      { id: "US-101", layer: "story", title: "CheckoutTipSelector component", desc: "React component; writes tip to cart state before submit." },
+      { id: "US-102", layer: "story", title: "POST /orders — include tip", desc: "API accepts tipAmount in order creation payload." },
+      { id: "US-103", layer: "story", title: "Immutable tip after place", desc: "Validation rejects tip changes post-submit." },
+      { id: "US-104", layer: "story", title: "PayoutBatchJob", desc: "Scheduled job: driver earnings = delivery fee + tip." },
+      { id: "US-105", layer: "story", title: "Receipt PDF tip line", desc: "ReceiptGenerator adds tip row from order.tipAmount." },
+      { id: "US-106", layer: "story", title: "Order confirmation email", desc: "Template shows tip in confirmation sent at checkout." },
+
+      { id: "CODE-1", layer: "code", title: "CheckoutTipSelector.tsx", desc: "UI component — tip selection bound to checkout form." },
+      { id: "CODE-2", layer: "code", title: "PaymentService.processTipAtCheckout()", desc: "Charges food + tip in single Stripe PaymentIntent." },
+      { id: "CODE-3", layer: "code", title: "OrderModel.tipAmount", desc: "DB column; set once at INSERT, never updated." },
+      { id: "CODE-4", layer: "code", title: "PayoutBatchJob.calculateDriverEarnings()", desc: "Includes tip in nightly driver payout calculation." },
+      { id: "CODE-5", layer: "code", title: "ReceiptGenerator.addTipLine()", desc: "Renders tip on PDF; uses order-time snapshot." },
+      { id: "CODE-6", layer: "code", title: "NotificationService.sendOrderConfirmation()", desc: "Fires on payment success; includes tip in email body." }
+    ];
+
+    const edges = [
+      ["MRD-1", "PRD-1.1"], ["MRD-1", "PRD-1.2"], ["MRD-1", "PRD-1.3"],
+      ["MRD-2", "PRD-2.1"], ["MRD-3", "PRD-3.1"],
+      ["PRD-1.1", "ARCH-2"], ["PRD-1.1", "ARCH-1"], ["PRD-1.2", "ARCH-2"],
+      ["PRD-1.3", "ARCH-4"], ["PRD-2.1", "ARCH-3"], ["PRD-3.1", "ARCH-4"],
+      ["PRD-1.1", "ARCH-5"],
+      ["PRD-1.1", "US-101"], ["PRD-1.1", "US-102"], ["PRD-1.2", "US-103"],
+      ["PRD-1.3", "US-105"], ["PRD-1.3", "US-106"], ["PRD-2.1", "US-104"],
+      ["ARCH-1", "US-102"], ["ARCH-2", "US-102"], ["ARCH-3", "US-104"],
+      ["ARCH-4", "US-105"], ["ARCH-5", "US-106"],
+      ["US-101", "CODE-1"], ["US-102", "CODE-2"], ["US-102", "CODE-3"],
+      ["US-103", "CODE-3"], ["US-104", "CODE-4"], ["US-105", "CODE-5"],
+      ["US-106", "CODE-6"], ["ARCH-1", "CODE-2"]
+    ];
+
+    const adjacency = { down: {}, up: {} };
+    nodes.forEach(n => { adjacency.down[n.id] = []; adjacency.up[n.id] = []; });
+    edges.forEach(([a, b]) => {
+      adjacency.down[a].push(b);
+      adjacency.up[b].push(a);
+    });
+
+    const ARTIFACT_LAYERS = new Set(["mrd", "prd", "story", "code"]);
+
+    const mrdDocument = {
+      title: "SwiftBite Market Requirements Document",
+      file: "specs/planning-artifacts/swiftbite-mrd.md",
+      section: "§3 Customer Experience · §4 Driver Operations",
+      lines: [
+        { heading: true, text: "## 3. Customer Experience Requirements" },
+        { n: 11, text: "MRD-0  Users can browse restaurants filtered by cuisine, rating, and delivery ETA." },
+        { n: 12, text: "MRD-0b Real-time order tracking from kitchen prep through driver arrival." },
+        { n: 13, text: "MRD-0c Saved addresses and payment methods for repeat orders." },
+        { n: 14, text: "MRD-1  System must allow customer to tip driver at time of order placement.", ids: ["MRD-1"] },
+        { n: 15, text: "MRD-1a Tip presets: 15%, 20%, 25%, and custom amount entry." , ids: ["MRD-1"] },
+        { n: 16, text: "MRD-1b Tip is included in checkout total before payment authorization.", ids: ["MRD-1"] },
+        { heading: true, text: "## 4. Driver & Operations Requirements" },
+        { n: 21, text: "MRD-2  Drivers receive earnings payout within 24 hours of delivery completion.", ids: ["MRD-2"] },
+        { n: 22, text: "MRD-2a Payout batch runs nightly; includes delivery fees and tips.", ids: ["MRD-2"] },
+        { n: 23, text: "MRD-2b Driver dashboard shows pending vs. settled earnings.", ids: ["MRD-2"] },
+        { heading: true, text: "## 5. Compliance & Reporting" },
+        { n: 31, text: "MRD-3  Every completed order generates a compliant digital receipt.", ids: ["MRD-3"] },
+        { n: 32, text: "MRD-3a Receipt itemizes subtotal, tax, tip, delivery fee, and service fee.", ids: ["MRD-3"] },
+        { n: 33, text: "MRD-3b Receipt data retained 7 years for tax audit purposes.", ids: ["MRD-3"] }
+      ]
+    };
+
+    const prdDocument = {
+      title: "SwiftBite Product Requirements Document",
+      file: "specs/planning-artifacts/swiftbite-prd.md",
+      section: "§2 Checkout · §3 Payouts · §4 Receipts",
+      lines: [
+        { heading: true, text: "## 2. Checkout & Tipping (traces to MRD-1)" },
+        { n: 41, text: "PRD-1.1  Checkout screen displays tip selector: 15% / 20% / 25% / custom.", ids: ["PRD-1.1"] },
+        { n: 42, text: "PRD-1.1a Tip selector visible before 'Place Order' confirmation step.", ids: ["PRD-1.1"] },
+        { n: 43, text: "PRD-1.1b Selected tip updates order summary total in real time.", ids: ["PRD-1.1"] },
+        { n: 44, text: "PRD-1.2  Tip amount is immutable once order is submitted.", ids: ["PRD-1.2"] },
+        { n: 45, text: "PRD-1.2a API returns 409 if client attempts tip change post-submit.", ids: ["PRD-1.2"] },
+        { n: 46, text: "PRD-1.3  Email and PDF receipt include tip as separate line item.", ids: ["PRD-1.3"] },
+        { n: 47, text: "PRD-1.3a Order confirmation email sent immediately at checkout shows tip.", ids: ["PRD-1.3"] },
+        { heading: true, text: "## 3. Driver Payouts (traces to MRD-2)" },
+        { n: 51, text: "PRD-2.1  Nightly batch aggregates driver earnings including tips by 6 AM.", ids: ["PRD-2.1"] },
+        { n: 52, text: "PRD-2.1a Settlement uses Stripe Connect transfer to driver accounts.", ids: ["PRD-2.1"] },
+        { heading: true, text: "## 4. Receipt Compliance (traces to MRD-3)" },
+        { n: 61, text: "PRD-3.1  Receipt must itemize subtotal, tax, tip, and fees for audit.", ids: ["PRD-3.1"] },
+        { n: 62, text: "PRD-3.1a PDF receipt generated from immutable order snapshot.", ids: ["PRD-3.1"] }
+      ]
+    };
+
+    const storyArtifacts = {
+      "US-101": {
+        title: "CheckoutTipSelector component",
+        epic: "Checkout & Tipping",
+        points: 3,
+        links: "PRD-1.1 → ARCH-2",
+        userStory: "As a hungry customer, I want to choose a tip amount during checkout so that I can reward my driver before my food is prepared.",
+        acceptance: [
+          "Tip selector renders on checkout step before payment",
+          "Preset buttons: 15%, 20%, 25%, and custom numeric input",
+          "Selected tipAmount written to cart state and order summary",
+          "Tip value passed to POST /orders on submit"
+        ],
+        gherkin: [
+          { text: "Feature: Checkout tip selection", hl: false },
+          { text: "  Scenario: Customer selects preset tip", hl: true },
+          { text: "    Given I am on the checkout screen with items in cart", hl: true },
+          { text: "    When I tap the 20% tip preset", hl: true },
+          { text: "    Then order summary shows tip line item", hl: true },
+          { text: "    And total includes food subtotal plus tip", hl: true },
+          { text: "    And tipAmount is bound to checkout form state", hl: true },
+          { text: "  Scenario: Custom tip entry", hl: false },
+          { text: "    When I enter a custom tip of $5.00", hl: false },
+          { text: "    Then order summary reflects $5.00 tip", hl: false }
+        ]
+      },
+      "US-102": {
+        title: "POST /orders — include tip",
+        epic: "Checkout & Tipping",
+        points: 5,
+        links: "PRD-1.1, PRD-1.2 → ARCH-1, ARCH-2",
+        userStory: "As the order service, I need tipAmount in the order creation payload so payment captures food + tip in one authorization.",
+        acceptance: [
+          "POST /orders accepts optional tipAmount (cents, integer ≥ 0)",
+          "tipAmount persisted on OrderModel at INSERT",
+          "PaymentService charges subtotal + tip in single Stripe PaymentIntent",
+          "Invalid tipAmount returns 400 with validation message"
+        ],
+        gherkin: [
+          { text: "Feature: Order creation with tip", hl: false },
+          { text: "  Scenario: Successful order with tip", hl: true },
+          { text: "    Given a valid cart with subtotal $24.00", hl: true },
+          { text: "    When client POSTs { tipAmount: 480 } to /orders", hl: true },
+          { text: "    Then PaymentService.processTipAtCheckout() is invoked", hl: true },
+          { text: "    And Stripe PaymentIntent amount equals $28.80", hl: true },
+          { text: "    And order.tipAmount is stored as 480", hl: true },
+          { text: "  Scenario: Missing tip defaults to zero", hl: false },
+          { text: "    When tipAmount is omitted", hl: false },
+          { text: "    Then order is created with tipAmount = 0", hl: false }
+        ]
+      },
+      "US-103": {
+        title: "Immutable tip after place",
+        epic: "Checkout & Tipping",
+        points: 2,
+        links: "PRD-1.2 → ARCH-2",
+        userStory: "As the platform, I need tip locked at order placement so payout calculations remain consistent with authorized charge.",
+        acceptance: [
+          "PATCH /orders/{id}/tip returns 409 Conflict",
+          "OrderModel.tipAmount column has no UPDATE path in application code",
+          "Audit log records any attempted tip modification"
+        ],
+        gherkin: [
+          { text: "Feature: Tip immutability", hl: false },
+          { text: "  Scenario: Reject post-submit tip change", hl: true },
+          { text: "    Given order ORD-8821 is in status PLACED", hl: true },
+          { text: "    When client PATCHes tipAmount to 600", hl: true },
+          { text: "    Then API returns 409 Conflict", hl: true },
+          { text: "    And order.tipAmount remains unchanged", hl: true },
+          { text: "  Scenario: DB constraint prevents update", hl: false },
+          { text: "    Then application layer never calls UPDATE on tipAmount", hl: false }
+        ]
+      },
+      "US-104": {
+        title: "PayoutBatchJob",
+        epic: "Driver Payouts",
+        points: 5,
+        links: "PRD-2.1 → ARCH-3",
+        userStory: "As a driver, I need tips included in my nightly payout so earnings reflect the full delivery compensation.",
+        acceptance: [
+          "Cron runs at 02:00 UTC daily",
+          "calculateDriverEarnings() sums delivery_fee + tip per completed order",
+          "Stripe Connect transfer initiated for each driver ledger",
+          "Failed transfers retried with exponential backoff"
+        ],
+        gherkin: [
+          { text: "Feature: Nightly driver payout", hl: false },
+          { text: "  Scenario: Tip included in driver earnings", hl: true },
+          { text: "    Given order ORD-8821 completed with tipAmount 480", hl: true },
+          { text: "    When PayoutBatchJob runs at 02:00 UTC", hl: true },
+          { text: "    Then calculateDriverEarnings() includes $4.80 tip", hl: true },
+          { text: "    And driver ledger shows pending → settled by 06:00", hl: true },
+          { text: "  Scenario: Zero-tip order still pays delivery fee", hl: false },
+          { text: "    Then payout equals delivery fee only", hl: false }
+        ]
+      },
+      "US-105": {
+        title: "Receipt PDF tip line",
+        epic: "Receipt Compliance",
+        points: 3,
+        links: "PRD-1.3, PRD-3.1 → ARCH-4",
+        userStory: "As a customer, I need my receipt to show the tip as a separate line so I have a clear record for expense reporting.",
+        acceptance: [
+          "ReceiptGenerator.addTipLine() reads order.tipAmount snapshot",
+          "PDF shows 'Driver Tip' row between subtotal and total",
+          "Tip line omitted when tipAmount is zero",
+          "Receipt uses order-time values, not current DB state"
+        ],
+        gherkin: [
+          { text: "Feature: Receipt tip line item", hl: false },
+          { text: "  Scenario: PDF receipt with tip", hl: true },
+          { text: "    Given completed order with tipAmount 480", hl: true },
+          { text: "    When ReceiptGenerator renders PDF", hl: true },
+          { text: "    Then output contains 'Driver Tip .... $4.80'", hl: true },
+          { text: "    And addTipLine() uses immutable order snapshot", hl: true },
+          { text: "  Scenario: No tip on receipt", hl: false },
+          { text: "    Given tipAmount is 0", hl: false },
+          { text: "    Then tip row is not rendered", hl: false }
+        ]
+      },
+      "US-106": {
+        title: "Order confirmation email",
+        epic: "Checkout & Tipping",
+        points: 2,
+        links: "PRD-1.3 → ARCH-5",
+        userStory: "As a customer, I want my order confirmation email to show the tip I selected so I have immediate proof of the charge.",
+        acceptance: [
+          "Email fires on payment success event",
+          "Template includes tip line when tipAmount > 0",
+          "Email sent within 30 seconds of checkout",
+          "Links to order tracking and receipt PDF"
+        ],
+        gherkin: [
+          { text: "Feature: Order confirmation email", hl: false },
+          { text: "  Scenario: Confirmation includes tip", hl: true },
+          { text: "    Given payment succeeded for order with tip $4.80", hl: true },
+          { text: "    When NotificationService.sendOrderConfirmation() runs", hl: true },
+          { text: "    Then email body shows 'Tip: $4.80'", hl: true },
+          { text: "    And email is delivered within 30 seconds", hl: true },
+          { text: "  Scenario: Payment failure skips email", hl: false },
+          { text: "    Then no confirmation email is sent", hl: false }
+        ]
+      }
+    };
+
+    const codeArtifacts = {
+      "CODE-1": {
+        file: "swiftbite/src/components/checkout/CheckoutTipSelector.tsx",
+        lines: [
+          { n: 1, text: '<span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">"react"</span>;', hl: false },
+          { n: 2, text: '<span class="kw">import</span> { useCart } <span class="kw">from</span> <span class="str">"@/hooks/useCart"</span>;', hl: false },
+          { n: 3, text: "", hl: false },
+          { n: 4, text: '<span class="kw">const</span> TIP_PRESETS = [<span class="num">0.15</span>, <span class="num">0.20</span>, <span class="num">0.25</span>];', hl: true },
+          { n: 5, text: "", hl: false },
+          { n: 6, text: '<span class="kw">export function</span> <span class="fn">CheckoutTipSelector</span>() {', hl: true },
+          { n: 7, text: '  <span class="kw">const</span> { subtotal, setTipAmount } = <span class="fn">useCart</span>();', hl: true },
+          { n: 8, text: '  <span class="kw">const</span> [selected, setSelected] = <span class="fn">useState</span>(<span class="num">0.20</span>);', hl: true },
+          { n: 9, text: "", hl: false },
+          { n: 10, text: '  <span class="kw">const</span> <span class="fn">applyTip</span> = (pct: <span class="kw">number</span>) => {', hl: true },
+          { n: 11, text: '    <span class="kw">const</span> tip = <span class="fn">Math.round</span>(subtotal * pct);', hl: true },
+          { n: 12, text: '    <span class="fn">setTipAmount</span>(tip);  <span class="cm">// bound to checkout form — PRD-1.1</span>', hl: true },
+          { n: 13, text: '    <span class="fn">setSelected</span>(pct);', hl: false },
+          { n: 14, text: '  };', hl: false },
+          { n: 15, text: "", hl: false },
+          { n: 16, text: '  <span class="kw">return</span> (', hl: false },
+          { n: 17, text: '    &lt;div className=<span class="str">"tip-selector"</span>&gt;', hl: true },
+          { n: 18, text: '      {TIP_PRESETS.map(p =&gt; &lt;TipButton key={p} onClick={() =&gt; applyTip(p)} /&gt;)}', hl: true },
+          { n: 19, text: '    &lt;/div&gt;', hl: false },
+          { n: 20, text: '  );', hl: false },
+          { n: 21, text: '}', hl: false }
+        ]
+      },
+      "CODE-2": {
+        file: "swiftbite/src/services/PaymentService.ts",
+        lines: [
+          { n: 14, text: '<span class="kw">export class</span> <span class="fn">PaymentService</span> {', hl: false },
+          { n: 15, text: '  <span class="kw">async</span> <span class="fn">processTipAtCheckout</span>(order: Order): Promise&lt;PaymentResult&gt; {', hl: true },
+          { n: 16, text: '    <span class="kw">const</span> total = order.subtotal + order.tipAmount;', hl: true },
+          { n: 17, text: '    <span class="kw">const</span> intent = <span class="kw">await</span> stripe.paymentIntents.<span class="fn">create</span>({', hl: true },
+          { n: 18, text: '      amount: total,', hl: true },
+          { n: 19, text: '      currency: <span class="str">"usd"</span>,', hl: false },
+          { n: 20, text: '      metadata: { orderId: order.id, tip: order.tipAmount },', hl: true },
+          { n: 21, text: '    });', hl: false },
+          { n: 22, text: '    <span class="kw">return</span> { intentId: intent.id, capturedAt: <span class="kw">new</span> Date() };', hl: false },
+          { n: 23, text: '  }', hl: false },
+          { n: 24, text: '}', hl: false }
+        ]
+      },
+      "CODE-3": {
+        file: "swiftbite/src/models/OrderModel.ts",
+        lines: [
+          { n: 8, text: '<span class="kw">export interface</span> Order {', hl: false },
+          { n: 9, text: '  id: <span class="kw">string</span>;', hl: false },
+          { n: 10, text: '  subtotal: <span class="kw">number</span>;', hl: false },
+          { n: 11, text: '  tipAmount: <span class="kw">number</span>;  <span class="cm">// set at INSERT only — PRD-1.2</span>', hl: true },
+          { n: 12, text: '  status: OrderStatus;', hl: false },
+          { n: 13, text: '}', hl: false },
+          { n: 14, text: "", hl: false },
+          { n: 15, text: '<span class="cm">// Migration: tip_amount INTEGER NOT NULL DEFAULT 0</span>', hl: true },
+          { n: 16, text: '<span class="cm">// No UPDATE trigger — immutable after placement</span>', hl: true },
+          { n: 17, text: "", hl: false },
+          { n: 18, text: '<span class="kw">export function</span> <span class="fn">createOrder</span>(payload: CreateOrderDto) {', hl: false },
+          { n: 19, text: '  <span class="kw">return</span> db.orders.<span class="fn">insert</span>({ ...payload, tipAmount: payload.tipAmount });', hl: true },
+          { n: 20, text: '}', hl: false }
+        ]
+      },
+      "CODE-4": {
+        file: "swiftbite/src/jobs/PayoutBatchJob.ts",
+        lines: [
+          { n: 31, text: '<span class="kw">export class</span> <span class="fn">PayoutBatchJob</span> {', hl: false },
+          { n: 32, text: '  <span class="fn">calculateDriverEarnings</span>(orders: CompletedOrder[]) {', hl: true },
+          { n: 33, text: '    <span class="kw">return</span> orders.<span class="fn">reduce</span>((sum, o) =&gt; {', hl: true },
+          { n: 34, text: '      <span class="kw">return</span> sum + o.deliveryFee + o.tipAmount;  <span class="cm">// MRD-2</span>', hl: true },
+          { n: 35, text: '    }, <span class="num">0</span>);', hl: true },
+          { n: 36, text: '  }', hl: false },
+          { n: 37, text: "", hl: false },
+          { n: 38, text: '  <span class="kw">async</span> <span class="fn">run</span>() {', hl: false },
+          { n: 39, text: '    <span class="kw">const</span> orders = <span class="kw">await</span> <span class="fn">fetchCompletedSince</span>(yesterday);', hl: false },
+          { n: 40, text: '    <span class="kw">const</span> earnings = <span class="kw">this</span>.<span class="fn">calculateDriverEarnings</span>(orders);', hl: true },
+          { n: 41, text: '    <span class="kw">await</span> stripe.transfers.<span class="fn">create</span>({ amount: earnings });', hl: false },
+          { n: 42, text: '  }', hl: false },
+          { n: 43, text: '}', hl: false }
+        ]
+      },
+      "CODE-5": {
+        file: "swiftbite/src/services/ReceiptGenerator.ts",
+        lines: [
+          { n: 44, text: '<span class="kw">export class</span> <span class="fn">ReceiptGenerator</span> {', hl: false },
+          { n: 45, text: '  <span class="fn">addTipLine</span>(doc: PDFDoc, order: OrderSnapshot) {', hl: true },
+          { n: 46, text: '    <span class="kw">if</span> (order.tipAmount === <span class="num">0</span>) <span class="kw">return</span>;', hl: true },
+          { n: 47, text: '    doc.<span class="fn">text</span>(<span class="str">`Driver Tip .... ${formatCents(order.tipAmount)}`</span>);', hl: true },
+          { n: 48, text: '  }', hl: false },
+          { n: 49, text: "", hl: false },
+          { n: 50, text: '  <span class="fn">render</span>(order: OrderSnapshot) {', hl: false },
+          { n: 51, text: '    <span class="kw">const</span> doc = <span class="kw">new</span> <span class="fn">PDFDoc</span>();', hl: false },
+          { n: 52, text: '    <span class="kw">this</span>.<span class="fn">addTipLine</span>(doc, order);  <span class="cm">// uses snapshot — PRD-3.1</span>', hl: true },
+          { n: 53, text: '    <span class="kw">return</span> doc.<span class="fn">toBuffer</span>();', hl: false },
+          { n: 54, text: '  }', hl: false },
+          { n: 55, text: '}', hl: false }
+        ]
+      },
+      "CODE-6": {
+        file: "swiftbite/src/services/NotificationService.ts",
+        lines: [
+          { n: 18, text: '<span class="kw">export class</span> <span class="fn">NotificationService</span> {', hl: false },
+          { n: 19, text: '  <span class="kw">async</span> <span class="fn">sendOrderConfirmation</span>(order: Order) {', hl: true },
+          { n: 20, text: '    <span class="kw">const</span> body = <span class="fn">renderTemplate</span>(<span class="str">"order-confirm"</span>, {', hl: true },
+          { n: 21, text: '      subtotal: order.subtotal,', hl: false },
+          { n: 22, text: '      tip: order.tipAmount,  <span class="cm">// shown at checkout — MRD-1</span>', hl: true },
+          { n: 23, text: '      total: order.subtotal + order.tipAmount,', hl: true },
+          { n: 24, text: '    });', hl: false },
+          { n: 25, text: '    <span class="kw">await</span> email.<span class="fn">send</span>(order.customerEmail, body);', hl: true },
+          { n: 26, text: '  }', hl: false },
+          { n: 27, text: '}', hl: false }
+        ]
+      }
+    };
+
+    let selectedId = null;
+    let highlightSet = new Set();
+    let direction = null;
+
+    const columnsEl = document.getElementById("columns");
+    const detailEl = document.getElementById("detail");
+    const statAffected = document.getElementById("stat-affected");
+    const statLayers = document.getElementById("stat-layers");
+    const artifactPanel = document.getElementById("artifact-panel");
+    const artifactHeading = document.getElementById("artifact-heading");
+    const artifactMeta = document.getElementById("artifact-meta");
+    const artifactContent = document.getElementById("artifact-content");
+
+    function buildColumns() {
+      LAYERS.forEach(layer => {
+        const col = document.createElement("div");
+        col.className = "column";
+        col.dataset.layer = layer;
+
+        const header = document.createElement("div");
+        header.className = "col-header";
+        header.innerHTML = `<div class="layer">${LAYER_LABELS[layer][0]}</div><div class="label">${LAYER_LABELS[layer][1]}</div>`;
+        col.appendChild(header);
+
+        nodes.filter(n => n.layer === layer).forEach(node => {
+          const el = document.createElement("div");
+          el.className = `node ${layer}`;
+          el.dataset.id = node.id;
+          el.innerHTML = `<div class="id">${node.id}</div><div class="title">${node.title}</div>`;
+          el.addEventListener("click", () => selectNode(node.id));
+          col.appendChild(el);
+        });
+
+        columnsEl.appendChild(col);
+      });
+    }
+
+    function traverse(startId, dir) {
+      const visited = new Set([startId]);
+      const queue = [startId];
+      const map = dir === "down" ? adjacency.down : adjacency.up;
+
+      while (queue.length) {
+        const cur = queue.shift();
+        (map[cur] || []).forEach(next => {
+          if (!visited.has(next)) {
+            visited.add(next);
+            queue.push(next);
+          }
+        });
+      }
+      return visited;
+    }
+
+    function getNode(id) {
+      return nodes.find(n => n.id === id);
+    }
+
+    function layerIndex(layer) {
+      return LAYERS.indexOf(layer);
+    }
+
+    function selectNode(id, opts = {}) {
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
+
+      selectedId = id;
+      const node = getNode(id);
+      const down = traverse(id, "down");
+      const up = traverse(id, "up");
+
+      highlightSet = new Set([...down, ...up]);
+      direction = opts.direction || null;
+
+      document.querySelectorAll(".node").forEach(el => {
+        const nid = el.dataset.id;
+        el.classList.remove("selected", "dimmed", "highlight-up", "highlight-down", "blast");
+
+        if (nid === id) {
+          el.classList.add("selected");
+          if (opts.blast) el.classList.add("blast");
+        } else if (!highlightSet.has(nid)) {
+          el.classList.add("dimmed");
+        } else {
+          if (down.has(nid) && nid !== id) el.classList.add("highlight-down");
+          if (up.has(nid) && nid !== id) el.classList.add("highlight-up");
+        }
+      });
+
+      updatePanel(node, down, up, opts);
+      updateStats(down, up, id);
+      updateArtifactPanel(node);
+
+      requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
+    }
+
+    function renderDocLines(doc, selectedNodeId, hlClass) {
+      const hasMatch = doc.lines.some(l => l.ids && l.ids.includes(selectedNodeId));
+      return `
+        <div class="doc-title">${doc.title}</div>
+        <div class="doc-section">${doc.section} · <span style="font-family:monospace;color:var(--sky-400)">${doc.file}</span></div>
+        <div class="doc-block">
+          ${doc.lines.map(line => {
+            if (line.heading) {
+              return `<div class="doc-line heading"><span class="ln"></span><span>${line.text}</span></div>`;
+            }
+            const isHl = line.ids && line.ids.includes(selectedNodeId);
+            const dim = hasMatch && !isHl && line.ids;
+            const cls = ["doc-line", isHl ? `highlight ${hlClass}` : "", dim ? "dim" : ""].filter(Boolean).join(" ");
+            return `<div class="${cls}"><span class="ln">${line.n}</span><span>${line.text}</span></div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderStory(story) {
+      return `
+        <div class="story-card">
+          <div class="story-id">User Story · ${story.points} pts · ${story.links}</div>
+          <div class="story-title">${story.title}</div>
+          <div class="story-field">
+            <div class="label">Epic</div>
+            <div class="value">${story.epic}</div>
+          </div>
+          <div class="story-field">
+            <div class="label">User story</div>
+            <div class="value">${story.userStory}</div>
+          </div>
+          <div class="story-field">
+            <div class="label">Acceptance criteria</div>
+            <div class="story-lines">
+              ${story.acceptance.map((item, i) => `
+                <div class="story-line highlight">
+                  <span class="bullet">${i + 1}</span>
+                  <span>${item}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div class="story-field">
+            <div class="label">Gherkin scenarios</div>
+            <div class="story-lines">
+              ${story.gherkin.map(line => `
+                <div class="story-line${line.hl ? " highlight" : ""}">
+                  <span class="bullet">·</span>
+                  <span>${line.text}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCode(artifact) {
+      return `
+        <div class="code-file">📄 ${artifact.file}</div>
+        <div class="code-block">
+          ${artifact.lines.map(line => `
+            <div class="code-line${line.hl ? " highlight" : " dim"}">
+              <span class="ln">${line.n}</span>
+              <span class="txt">${line.text || " "}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function updateArtifactPanel(node) {
+      if (!ARTIFACT_LAYERS.has(node.layer)) {
+        artifactPanel.classList.remove("visible");
+        return;
+      }
+
+      artifactPanel.classList.add("visible");
+      artifactHeading.textContent = "Source artifact";
+      artifactContent.scrollTop = 0;
+
+      const layerTag = `<span class="artifact-tag ${node.layer}">${LAYER_LABELS[node.layer][0]}</span>`;
+      const idTag = `<span class="artifact-tag">${node.id}</span>`;
+
+      if (node.layer === "mrd") {
+        artifactMeta.innerHTML = `${layerTag}${idTag}<span class="artifact-tag">Linked: ${adjacency.down[node.id].length} downstream</span>`;
+        artifactContent.innerHTML = renderDocLines(mrdDocument, node.id, "");
+      } else if (node.layer === "prd") {
+        artifactMeta.innerHTML = `${layerTag}${idTag}<span class="artifact-tag">Traces to: ${(adjacency.up[node.id] || []).join(", ")}</span>`;
+        artifactContent.innerHTML = renderDocLines(prdDocument, node.id, "prd-hl");
+      } else if (node.layer === "story") {
+        const story = storyArtifacts[node.id];
+        artifactMeta.innerHTML = `${layerTag}${idTag}<span class="artifact-tag">${story.points} story points</span>`;
+        artifactContent.innerHTML = renderStory(story);
+      } else if (node.layer === "code") {
+        const code = codeArtifacts[node.id];
+        artifactMeta.innerHTML = `${layerTag}${idTag}<span class="artifact-tag">${code.file}</span>`;
+        artifactContent.innerHTML = renderCode(code);
+      }
+    }
+
+    function clearArtifactPanel() {
+      artifactPanel.classList.remove("visible");
+      artifactContent.innerHTML = "";
+      artifactMeta.innerHTML = "";
+    }
+
+    function clearSelection() {
+      selectedId = null;
+      highlightSet = new Set();
+      direction = null;
+      document.querySelectorAll(".node").forEach(el => {
+        el.classList.remove("selected", "dimmed", "highlight-up", "highlight-down", "blast");
+      });
+      detailEl.innerHTML = `<p class="empty">Select an MRD requirement to see downstream impact, or a code module to trace upward to the business requirement that owns it.</p>`;
+      statAffected.textContent = "0";
+      statLayers.textContent = "0";
+      clearArtifactPanel();
+    }
+
+    function updateStats(down, up, id) {
+      const all = new Set([...down, ...up]);
+      all.delete(id);
+      statAffected.textContent = all.size;
+
+      const layers = new Set();
+      all.forEach(nid => layers.add(getNode(nid).layer));
+      statLayers.textContent = layers.size;
+    }
+
+    function orderedChain(startId, set, dir) {
+      return [...set]
+        .filter(id => id !== startId)
+        .map(id => getNode(id))
+        .sort((a, b) => dir === "down"
+          ? layerIndex(a.layer) - layerIndex(b.layer)
+          : layerIndex(b.layer) - layerIndex(a.layer));
+    }
+
+    function updatePanel(node, down, up, opts) {
+      const downChain = orderedChain(node.id, down, "down");
+      const upChain = orderedChain(node.id, up, "up");
+
+      let dirBadge = "";
+      if (node.layer === "mrd" || node.layer === "prd") {
+        dirBadge = `<span class="direction-badge down">↓ ${downChain.length} downstream</span>`;
+      } else if (node.layer === "code") {
+        dirBadge = `<span class="direction-badge up">↑ ${upChain.length} upstream</span>`;
+      } else {
+        dirBadge = `<span class="direction-badge both">↕ ${upChain.length} up · ${downChain.length} down</span>`;
+      }
+
+      let scenario = "";
+      if (opts.scenario === "code-error") {
+        scenario = `<p style="margin-top:0.65rem;padding:0.55rem;background:rgba(251,113,133,0.12);border-radius:8px;font-size:0.78rem;border:1px solid rgba(251,113,133,0.3);"><strong style="color:#fb7185;">Simulated production error:</strong> Tip charged twice at checkout. Trace upward — which business requirement owns this behavior?</p>`;
+      }
+
+      const renderChain = (items, cls, arrow) => items.length
+        ? items.map(n => `<div class="chain-item ${cls}">${arrow} <strong>${n.id}</strong> · ${n.title}</div>`).join("")
+        : `<div class="chain-item">${arrow} No linked items</div>`;
+
+      detailEl.innerHTML = `
+        <div class="node-id">${node.id} · ${LAYER_LABELS[node.layer][0]}</div>
+        <div class="node-title">${node.title}</div>
+        <div class="node-desc">${node.desc}</div>
+        ${dirBadge}
+        ${scenario}
+        <div class="chain-list">
+          ${upChain.length ? `<div style="font-size:0.68rem;color:var(--emerald-400);margin-bottom:0.25rem;font-weight:600;">TRACE UP (business impact)</div>` + renderChain(upChain, "up", "↑") : ""}
+          ${downChain.length ? `<div style="font-size:0.68rem;color:var(--amber-400);margin:0.5rem 0 0.25rem;font-weight:600;">FAN OUT DOWN (implementation blast radius)</div>` + renderChain(downChain, "down", "↓") : ""}
+        </div>
+      `;
+    }
+
+    document.getElementById("btn-mrd1").addEventListener("click", () => {
+      selectNode("MRD-1", { direction: "down", blast: true });
+    });
+
+    document.getElementById("btn-code-error").addEventListener("click", () => {
+      selectNode("CODE-2", { direction: "up", scenario: "code-error", blast: true });
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", clearSelection);
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") clearSelection();
+    });
+
+    buildColumns();
+  </script>
+</body>
+</html>

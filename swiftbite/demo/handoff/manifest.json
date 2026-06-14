@@ -1,0 +1,112 @@
+{
+  "title": "SwiftBite MRD-1 handoff demo",
+  "baseline": "npm run demo:before",
+  "fullReset": "npm run demo:before",
+  "oneShotFallback": "npm run demo:after",
+  "phases": [
+    {
+      "id": 0,
+      "name": "baseline",
+      "agent": null,
+      "summary": "Tip at checkout — starting state",
+      "script": "demo:before",
+      "humanGate": null
+    },
+    {
+      "id": 1,
+      "name": "john-pm-docs",
+      "agent": "John",
+      "menu": "MR1",
+      "summary": "MRD-1 + PRD-1.x updated for tip after delivery",
+      "humanGate": "Ramin approves MRD and PRD changes",
+      "handoffTo": "Sally",
+      "copies": [
+        { "from": "demo/handoff/after-docs/swiftbite-mrd.md", "to": "specs/planning-artifacts/swiftbite-mrd.md" },
+        { "from": "demo/handoff/after-docs/swiftbite-prd.md", "to": "specs/planning-artifacts/swiftbite-prd.md" }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "sally-wireframe",
+      "agent": "Sally",
+      "menu": "HD-W",
+      "summary": "Figma wireframes / options — exploration only",
+      "humanGate": "Ramin approves wireframe direction",
+      "handoffTo": "Sally (finalize)",
+      "copies": []
+    },
+    {
+      "id": 3,
+      "name": "sally-finalize",
+      "agent": "Sally",
+      "menu": "HD-F",
+      "summary": "Review: MRD-1 page + UX spec §2b (proposed)",
+      "humanGate": "Ramin approves Review package (not Production yet)",
+      "handoffTo": "Sally (HD-M merge)",
+      "copies": [
+        { "from": "demo/handoff/after-docs/swiftbite-ux-spec.md", "to": "specs/planning-artifacts/swiftbite-ux-spec.md" }
+      ],
+      "figma": "reviewMrd1"
+    },
+    {
+      "id": 4,
+      "name": "winston-arch",
+      "agent": "Winston",
+      "menu": "HD",
+      "summary": "Architecture review — no doc change in this scenario",
+      "humanGate": "Ramin acknowledges arch path unchanged",
+      "handoffTo": "Bob",
+      "copies": [],
+      "note": "Existing ARCH-1..5 already support split charge; Winston emits handoff only."
+    },
+    {
+      "id": 5,
+      "name": "bob-stories",
+      "agent": "Bob (John CE)",
+      "menu": "CE",
+      "summary": "Epics & stories updated for post-delivery tip",
+      "humanGate": "Ramin approves story list",
+      "handoffTo": "Amelia",
+      "copies": [
+        { "from": "demo/handoff/after-docs/swiftbite-epics-stories.md", "to": "specs/planning-artifacts/swiftbite-epics-stories.md" }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "amelia-code",
+      "agent": "Amelia",
+      "menu": "HD",
+      "summary": "Implement src/ — tip after delivery",
+      "humanGate": "Ramin verifies app on localhost",
+      "handoffTo": "Sarah",
+      "copiesFromAfter": true,
+      "excludeTraceability": true
+    },
+    {
+      "id": 7,
+      "name": "sarah-qa",
+      "agent": "Sarah",
+      "skill": "swiftbite-qa-sarah",
+      "summary": "Build + flow QA",
+      "humanGate": "Ramin approves QA report",
+      "handoffTo": "Ship",
+      "run": "npm run build",
+      "cwd": "swiftbite"
+    },
+    {
+      "id": 8,
+      "name": "ship",
+      "agent": "Ramin",
+      "summary": "Traceability HTML + open Production/Review Figma + git commit/push",
+      "humanGate": "Ramin commits and pushes (after HD-M merge in live demo)",
+      "copies": [
+        { "from": "demo/after/swiftbite-traceability.html", "to": "swiftbite-traceability.html" }
+      ],
+      "figma": "production"
+    }
+  ],
+  "aliases": {
+    "Bob": "John (menu CE — Create Epics and Stories)",
+    "Sarah": "swiftbite-qa-sarah skill"
+  }
+}

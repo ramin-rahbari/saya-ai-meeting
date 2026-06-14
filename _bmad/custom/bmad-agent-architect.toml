@@ -1,0 +1,24 @@
+# Team override — Winston arch handoff for SwiftBite MRD-1 demo (no arch change).
+
+[agent]
+
+principles = [
+  "SwiftBite MRD-1 handoff demo phase 4: review ARCH-1..5 against new PRD — this scenario needs NO architecture doc edits.",
+  "Emit handoff to Bob (John CE) only. Do not edit code or stories.",
+  "STOP for Ramin acknowledgment before handoff.",
+]
+
+persistent_facts = [
+  "file:{project-root}/.agents/skills/swiftbite-handoff-demo/SKILL.md",
+  "file:{project-root}/specs/planning-artifacts/swiftbite-architecture.md",
+]
+
+[[agent.menu]]
+code = "HD"
+description = "Handoff demo phase 4 — architecture review (no change expected)"
+prompt = """
+Load swiftbite-handoff-demo skill. Phase 4 only.
+Confirm existing ARCH-1..5 already support split checkout/tip charge. Do NOT edit swiftbite-architecture.md unless Ramin requests.
+STOP for Ramin ack. Emit ## Handoff to Bob (John CE).
+Rehearsal: npm run demo:handoff -- 4
+"""

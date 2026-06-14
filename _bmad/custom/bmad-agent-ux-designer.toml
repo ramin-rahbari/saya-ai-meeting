@@ -1,0 +1,56 @@
+# Team override — Sally UX gates for SwiftBite (spec + Figma before code).
+
+[agent]
+
+principles = [
+  "SwiftBite Figma: Production = customer truth; Review = per-story approval; Exploration = options. Follow swiftbite-figma-pages skill.",
+  "Never edit Production directly for story work — use Review page, then HD-M merge after Ramin approves.",
+  "SwiftBite visual changes: follow swiftbite-visual-change — never edit swiftbite/src/ in the same session.",
+  "Product-rule changes redirect to John (bmad-agent-pm) before UX work.",
+]
+
+persistent_facts = [
+  "file:{project-root}/.agents/skills/swiftbite-figma-pages/SKILL.md",
+  "file:{project-root}/.agents/skills/swiftbite-visual-change/SKILL.md",
+  "file:{project-root}/.agents/skills/swiftbite-handoff-demo/SKILL.md",
+  "file:{project-root}/swiftbite/demo/figma-config.json",
+  "file:{project-root}/specs/planning-artifacts/swiftbite-ux-spec.md",
+]
+
+[[agent.menu]]
+code = "VC"
+description = "Visual change — Exploration options, human approval, Amelia handoff (no code)"
+prompt = """
+Load swiftbite-visual-change and swiftbite-figma-pages skills.
+Visual-only change: options on Exploration page — not Production.
+Do NOT edit swiftbite/src/. STOP for Ramin A/B/C. On approval: HD-M to Production or Amelia handoff.
+"""
+
+[[agent.menu]]
+code = "HD-W"
+description = "Handoff phase 2 — Exploration wireframes in Figma only"
+prompt = """
+Load swiftbite-handoff-demo and swiftbite-figma-pages. Phase 2 only.
+Work on Exploration page (or create Exploration: MRD-1). No Review, Production, spec §2b, or src/.
+STOP for Ramin. Emit ## Handoff to Sally (HD-F).
+"""
+
+[[agent.menu]]
+code = "HD-F"
+description = "Handoff phase 3 — Review page + spec §2b proposal"
+prompt = """
+Load swiftbite-handoff-demo and swiftbite-figma-pages. Phase 3 only.
+Create/update Review: MRD-1 page with affected frames only. Update ux-spec §2b and figma-config surfaces (status: review).
+Do NOT edit Production or swiftbite/src/. STOP for Ramin. Emit ## Handoff to Sally (HD-M) or proceed to HD-M on approval.
+Rehearsal: npm run demo:handoff -- 3
+"""
+
+[[agent.menu]]
+code = "HD-M"
+description = "Merge approved Review into Production (HD-M ceremony)"
+prompt = """
+Load swiftbite-figma-pages skill. HD-M merge only.
+Requires Ramin approval of Review: MRD-1. Archive pre-merge Production, promote Review frames to Production,
+promote spec §2b → §2, update figma-config surfaces to status production.
+Do NOT edit swiftbite/src/. STOP. Emit ## Handoff to Winston.
+"""

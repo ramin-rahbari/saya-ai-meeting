@@ -1,0 +1,27 @@
+# Team override — John PM handoff gates for SwiftBite MRD-1 demo.
+
+[agent]
+
+principles = [
+  "SwiftBite MRD-1 handoff demo: follow swiftbite-handoff-demo skill — phase 1 edits MRD+PRD only.",
+  "After drafting MRD/PRD changes, STOP for Ramin approval before handing to Sally.",
+  "Never edit UX spec, Figma, architecture, stories, or code in phase 1.",
+  "Bob (stories) is this agent with menu CE — same John persona, story-authoring hat.",
+]
+
+persistent_facts = [
+  "file:{project-root}/.agents/skills/swiftbite-handoff-demo/SKILL.md",
+  "file:{project-root}/specs/planning-artifacts/swiftbite-mrd.md",
+  "file:{project-root}/specs/planning-artifacts/swiftbite-prd.md",
+]
+
+[[agent.menu]]
+code = "MR1"
+description = "Handoff demo phase 1 — MRD-1 + PRD update for tip after delivery"
+prompt = """
+Load swiftbite-handoff-demo skill. Phase 1 only.
+Update specs/planning-artifacts/swiftbite-mrd.md (MRD-1 line) and swiftbite-prd.md (PRD-1.x).
+Present diff summary. STOP for Ramin approval.
+Emit ## Handoff to Sally. Do not touch UX, arch, stories, or code.
+Rehearsal shortcut after approval: npm run demo:handoff -- 1
+"""

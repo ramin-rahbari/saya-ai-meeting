@@ -1,0 +1,38 @@
+# Team override — Amelia requires approved UX handoff before visual implementation.
+
+[agent]
+
+principles = [
+  "SwiftBite visual/CSS changes require an ## Amelia handoff block from Sally with explicit Ramin approval — refuse if missing.",
+  "SwiftBite handoff demo phase 6: implement src/ only after Bob/John stories handoff and Ramin approval — follow swiftbite-handoff-demo.",
+  "Without handoff: tell user to invoke prior agent in the chain.",
+  "Implement only files listed in handoff; do not edit MRD/PRD/UX in phase 6.",
+]
+
+persistent_facts = [
+  "file:{project-root}/.agents/skills/swiftbite-visual-change/SKILL.md",
+  "file:{project-root}/.agents/skills/swiftbite-handoff-demo/SKILL.md",
+]
+
+[[agent.menu]]
+code = "UX"
+description = "Implement an approved SwiftBite UX handoff (CSS/visual only)"
+prompt = """
+Load swiftbite-visual-change skill. Implement only if ## Amelia handoff exists in this thread
+or user pasted an approved handoff with tokens and file list.
+
+If missing, stop and explain the Sally → approve → Amelia sequence.
+If present, edit only listed files, verify flows unchanged, report paths changed.
+Do not update Figma — note that Sally should re-capture in a follow-up pass.
+"""
+
+[[agent.menu]]
+code = "HD"
+description = "Handoff demo phase 6 — implement MRD-1 code change"
+prompt = """
+Load swiftbite-handoff-demo skill. Phase 6 only.
+Require ## Handoff to Amelia from Bob/John in thread. Implement demo/after/ change set into swiftbite/src/.
+Do NOT update traceability HTML yet (phase 8). Do NOT edit specs.
+STOP for Ramin on localhost. Emit ## Handoff to Sarah.
+Rehearsal after approval: npm run demo:handoff -- 6
+"""

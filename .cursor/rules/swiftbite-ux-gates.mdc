@@ -1,0 +1,48 @@
+---
+description: SwiftBite UX gates — Sally owns spec/Figma; Amelia owns code after approval
+globs: specs/planning-artifacts/**,swiftbite/**,**/figma-config.json
+alwaysApply: false
+---
+
+# SwiftBite UX change gates
+
+Load `.agents/skills/swiftbite-visual-change/SKILL.md` and `.agents/skills/swiftbite-figma-pages/SKILL.md` for full protocol.
+
+## Figma page roles
+
+| Role | Sally may edit | Amelia/QA truth |
+|------|----------------|-----------------|
+| Exploration | Yes (HD-W, VC) | No |
+| Review | Yes (HD-F) | No until merged |
+| Production | Yes (HD-M only) | **Yes** |
+
+## Classify first
+
+| Type | Examples | First actor |
+|------|----------|-------------|
+| Product rule | Tip timing, new screens, copy meaning | John → PRD |
+| Visual only | Background color, spacing, font | Sally → spec + Figma |
+| Implementation | CSS/React after approval | Amelia |
+
+## Sally (UX) — allowed
+
+- `specs/planning-artifacts/swiftbite-ux-spec.md`
+- Figma file via MCP
+- `swiftbite/demo/figma-config.json`
+
+## Sally — forbidden until Ramin approves
+
+- `swiftbite/src/**` (including `index.css`)
+
+## Required stop
+
+After presenting Figma/spec options, **wait for explicit approval** (A/B/C or "approved") before handoff or code.
+
+## Amelia — allowed only with handoff
+
+Implement `swiftbite/src/**` visual changes only when `## Amelia handoff` exists in the thread with approved tokens.
+
+## User shortcuts
+
+- Sally visual change: *"Sally, VC — [request]"* or *"visual change protocol"*
+- Amelia after approval: *"Amelia, UX — implement the handoff"*
